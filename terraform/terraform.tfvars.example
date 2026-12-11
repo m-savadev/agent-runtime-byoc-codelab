@@ -1,0 +1,6 @@
+# Generate the real file with: ./scripts/tf-vars.sh
+project_id      = "your-project-id"
+location        = "us-central1"
+repository_name = "agents-repo"
+image_name      = "weather-agent"
+image_tag       = "20261212-090000"

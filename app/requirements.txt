@@ -1,0 +1,6 @@
+# Pinned so every attendee builds the same image. Upgrade together, then run
+# `python deploy/gen_class_methods.py` and the tests.
+google-cloud-aiplatform[agent_engines,adk]==2.12.0
+google-adk==2.16.1
+fastapi==0.167.0
+uvicorn==0.56.0

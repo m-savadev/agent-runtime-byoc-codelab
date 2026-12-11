@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["app", "deploy", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/build_site.py" = ["E501"]  # the HTML template has long URLs
+
+[tool.ruff.lint.isort]
+known-first-party = ["server", "weather_agent", "common", "deploy", "conftest", "main"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]

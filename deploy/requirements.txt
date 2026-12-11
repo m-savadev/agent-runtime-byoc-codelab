@@ -1,0 +1,3 @@
+# Everything Cloud Shell needs to run the deploy, query and local-test scripts.
+-r ../app/requirements.txt
+requests==2.32.5

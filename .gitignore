@@ -1,0 +1,17 @@
+# Local settings written by scripts/00-configure.sh
+.env
+app/weather_agent/config.json
+agent_resource_name.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/terraform.tfvars
+terraform/.terraform.lock.hcl

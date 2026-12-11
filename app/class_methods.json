@@ -1,0 +1,54 @@
+[
+  {
+    "api_mode": "",
+    "name": "get_session"
+  },
+  {
+    "api_mode": "",
+    "name": "list_sessions"
+  },
+  {
+    "api_mode": "",
+    "name": "create_session"
+  },
+  {
+    "api_mode": "",
+    "name": "delete_session"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_get_session"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_list_sessions"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_create_session"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_delete_session"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_add_session_to_memory"
+  },
+  {
+    "api_mode": "async",
+    "name": "async_search_memory"
+  },
+  {
+    "api_mode": "stream",
+    "name": "stream_query"
+  },
+  {
+    "api_mode": "async_stream",
+    "name": "async_stream_query"
+  },
+  {
+    "api_mode": "async_stream",
+    "name": "streaming_agent_run_with_events"
+  }
+]

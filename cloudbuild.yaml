@@ -1,0 +1,40 @@
+# Bonus: build, push and redeploy on every push to main with a Cloud Build trigger.
+#   gcloud builds triggers create github --repo-owner=YOU --repo-name=agent-runtime-byoc-codelab \
+#     --branch-pattern='^main$' --build-config=cloudbuild.yaml --region=us-central1
+# The trigger's service account also needs roles/aiplatform.user to update the agent,
+# and agent_resource_name.txt must be committed (or passed in) so it updates, not creates.
+substitutions:
+  _LOCATION: us-central1
+  _REPOSITORY: agents-repo
+  _IMAGE: weather-agent
+  _MODEL: gemini-3.1-flash-lite
+  _MODEL_REGION: global
+
+steps:
+  - id: config
+    name: bash
+    script: |
+      cat > app/weather_agent/config.json <<EOF
+      {"PROJECT_ID": "$PROJECT_ID", "LOCATION": "$_LOCATION", "MODEL": "$_MODEL", "MODEL_REGION": "$_MODEL_REGION"}
+      EOF
+    automapSubstitutions: true
+
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:${SHORT_SHA}", "app"]
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "${_LOCATION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:${SHORT_SHA}"]
+
+  - id: deploy
+    name: python:3.12-slim
+    script: |
+      pip install -q -r deploy/requirements.txt
+      printf 'PROJECT_ID=%s\nLOCATION=%s\nREPOSITORY_NAME=%s\nIMAGE_NAME=%s\nIMAGE_TAG=%s\n' \
+        "$PROJECT_ID" "$_LOCATION" "$_REPOSITORY" "$_IMAGE" "$SHORT_SHA" > .env
+      python deploy/deploy.py
+    automapSubstitutions: true
+
+options:
+  logging: CLOUD_LOGGING_ONLY

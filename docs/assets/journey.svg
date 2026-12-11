@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-labelledby="t d">
+  <title id="t">From your code to your users</title>
+  <desc id="d">Cloud Shell sends your code to Cloud Build, which pushes an image to Artifact Registry. Agent Runtime pulls the image and serves your agent to apps and the console Playground.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 L3 5 Z" fill="#1e1e1e"/>
+    </marker>
+    <style>
+      .box { stroke: #1e1e1e; stroke-width: 2; }
+      .label { fill: #ffffff; }
+      .t { font: 700 17px "Google Sans", "Google Sans Flex", system-ui, sans-serif; fill: #1e1e1e; }
+      .s { font: 400 14px "Google Sans", "Google Sans Flex", system-ui, sans-serif; fill: #1e1e1e; }
+      .m { font: 400 12px "Roboto Mono", ui-monospace, monospace; fill: #1e1e1e; }
+      .pill { font: 500 13px "Google Sans", "Google Sans Flex", system-ui, sans-serif; fill: #ffffff; }
+    </style>
+  </defs>
+  <rect width="960" height="260" fill="#f0f0f0"/>
+
+  <!-- column labels (dark pills), as in the DevFest process chart -->
+  <g>
+    <rect x="20"  y="22" width="200" height="34" rx="17" fill="#1e1e1e"/><text x="120" y="44" text-anchor="middle" class="pill">Cloud Shell</text>
+    <rect x="260" y="22" width="200" height="34" rx="17" fill="#1e1e1e"/><text x="360" y="44" text-anchor="middle" class="pill">Cloud Build</text>
+    <rect x="500" y="22" width="200" height="34" rx="17" fill="#1e1e1e"/><text x="600" y="44" text-anchor="middle" class="pill">Artifact Registry</text>
+    <rect x="740" y="22" width="200" height="34" rx="17" fill="#1e1e1e"/><text x="840" y="44" text-anchor="middle" class="pill">Agent Runtime</text>
+  </g>
+
+  <!-- caption boxes -->
+  <rect class="box" x="20"  y="74" width="200" height="120" rx="18" fill="#ccf6c5"/>
+  <text x="40" y="104" class="t">Your code</text>
+  <text x="40" y="128" class="s">agent, waiter (FastAPI)</text>
+  <text x="40" y="148" class="s">and the recipe</text>
+  <text x="40" y="176" class="m">app/</text>
+
+  <rect class="box" x="260" y="74" width="200" height="120" rx="18" fill="#f8d8d8"/>
+  <text x="280" y="104" class="t">The kitchen</text>
+  <text x="280" y="128" class="s">runs the Dockerfile,</text>
+  <text x="280" y="148" class="s">packs the image</text>
+  <text x="280" y="176" class="m">03-build.sh</text>
+
+  <rect class="box" x="500" y="74" width="200" height="120" rx="18" fill="#c3ecf6"/>
+  <text x="520" y="104" class="t">The cold room</text>
+  <text x="520" y="128" class="s">stores each image</text>
+  <text x="520" y="148" class="s">with a unique tag</text>
+  <text x="520" y="176" class="m">weather-agent:&lt;tag&gt;</text>
+
+  <rect class="box" x="740" y="74" width="200" height="120" rx="18" fill="#ffe7a5"/>
+  <text x="760" y="104" class="t">The event hall</text>
+  <text x="760" y="128" class="s">runs and scales it,</text>
+  <text x="760" y="148" class="s">keeps sessions</text>
+  <text x="760" y="176" class="m">make deploy</text>
+
+  <!-- arrows -->
+  <line x1="222" y1="134" x2="256" y2="134" stroke="#1e1e1e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="462" y1="134" x2="496" y2="134" stroke="#1e1e1e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="702" y1="134" x2="736" y2="134" stroke="#1e1e1e" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- bottom notes -->
+  <text x="360" y="232" text-anchor="middle" class="m">push: artifactregistry.writer</text>
+  <text x="600" y="232" text-anchor="middle" class="m">pull: artifactregistry.reader</text>
+  <text x="840" y="232" text-anchor="middle" class="m">apps · SDK · Playground</text>
+  <line x1="840" y1="196" x2="840" y2="214" stroke="#1e1e1e" stroke-width="2" marker-end="url(#a)"/>
+</svg>

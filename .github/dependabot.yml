@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      google:
+        patterns: ["google-*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
