@@ -2,14 +2,12 @@
 
 import sys
 
-from common import NAME_FILE, client, load_env
+from common import agent_name, client, load_env
 
 
 def main() -> None:
     load_env()
-    if not NAME_FILE.exists():
-        sys.exit("✗ No agent_resource_name.txt yet (run: make deploy)")
-    name = NAME_FILE.read_text().strip()
+    name = agent_name()  # exits with "No agent deployed yet" if there isn't one
     try:
         agent = client().agent_engines.get(name=name)
     except Exception as exc:

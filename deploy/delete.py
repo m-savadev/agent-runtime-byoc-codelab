@@ -1,14 +1,14 @@
-"""Deletes the agent named in agent_resource_name.txt (and its sessions)."""
+"""Deletes the deployed agent (and its sessions), even if agent_resource_name.txt was lost."""
 
-from common import NAME_FILE, client, load_env
+from common import NAME_FILE, client, find_agent, load_env
 
 
 def main() -> None:
     load_env()
-    if not NAME_FILE.exists():
-        print("No agent_resource_name.txt: nothing deployed with the SDK from this folder.")
+    name = NAME_FILE.read_text().strip() if NAME_FILE.exists() else find_agent()
+    if not name:
+        print("No agent deployed with the SDK: nothing to delete.")
         return
-    name = NAME_FILE.read_text().strip()
     print(f"Deleting {name} ...")
     try:
         client().agent_engines.delete(name=name, force=True)  # force also removes sessions
@@ -17,7 +17,7 @@ def main() -> None:
             print("Already deleted.")
         else:
             raise
-    NAME_FILE.unlink()
+    NAME_FILE.unlink(missing_ok=True)
     print("✓ Agent deleted")
 
 

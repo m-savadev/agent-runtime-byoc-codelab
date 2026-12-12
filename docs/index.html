@@ -390,7 +390,7 @@ CMD [&quot;sh&quot;, &quot;-c&quot;, &quot;exec uvicorn main:app --host 0.0.0.0 
 }
 client.agent_engines.create(config=config)       # or .update(name=..., config=config)
 </code></pre>
-<p>The first run <strong>creates</strong> the agent and saves its resource name to <code>agent_resource_name.txt</code>. After a code change, run <code>./scripts/03-build.sh</code> and <code>make deploy</code> again: it <strong>updates</strong> the same agent with the new image instead of making a second one. Use <code>deploy/deploy.py --new</code> if you really want another.</p>
+<p>The first run <strong>creates</strong> the agent and saves its resource name to <code>agent_resource_name.txt</code>. After a code change, run <code>./scripts/03-build.sh</code> and <code>make deploy</code> again: it <strong>updates</strong> the same agent with the new image instead of making a second one. Use <code>deploy/deploy.py --new</code> if you really want another. If Cloud Shell disconnects mid-deploy, the agent is still created: <code>make deploy</code>, <code>make query</code> and <code>make clean</code> find it by its display name.</p>
 <p>Deploying takes a few minutes. Meanwhile, here's what Agent Runtime handles for you: it pulls your image, starts it, checks <code>GET /</code>, scales it with traffic, stores each user's sessions, and gives the agent an address apps can call.</p>
 <div class="admonition tip">
 <p class="admonition-title">Production settings</p>
@@ -463,6 +463,11 @@ weather_agent: The current temperature in Soweto is 27°C.
 <td><code>Service account PROJECT_NUMBER-compute@developer.gserviceaccount.com does not exist</code></td>
 <td>The Compute Engine API isn't on, so Google hasn't created the account Cloud Build runs as</td>
 <td><code>./scripts/01-enable-apis.sh</code> (it waits for the account), then <code>./scripts/02-registry-and-iam.sh</code></td>
+</tr>
+<tr>
+<td><code>No agent deployed yet</code> from <code>make query</code></td>
+<td><code>make deploy</code> hasn't finished in this project</td>
+<td><code>./scripts/check.sh 4</code> to confirm the image is built, then <code>make deploy</code> (a few minutes). If Cloud Shell dropped during a deploy, <code>make deploy</code> finds that agent and updates it rather than making a second one</td>
 </tr>
 <tr>
 <td><code>No .env yet</code> or <code>PROJECT_ID is empty</code></td>

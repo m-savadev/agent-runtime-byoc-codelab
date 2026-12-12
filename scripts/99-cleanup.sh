@@ -15,7 +15,8 @@ confirm() {
   [[ "$reply" =~ ^[Yy] ]]
 }
 
-if [[ -f "$ROOT/agent_resource_name.txt" ]] && confirm "Delete the agent deployed with the SDK?"; then
+# status.py also finds an agent whose deploy was cut off before agent_resource_name.txt was written
+if "$(python_bin)" "$ROOT/deploy/status.py" >/dev/null 2>&1 && confirm "Delete the agent deployed with the SDK?"; then
   "$(python_bin)" "$ROOT/deploy/delete.py"
 fi
 

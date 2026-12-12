@@ -11,7 +11,7 @@ import json
 import os
 import time
 
-from common import NAME_FILE, ROOT, client, image_uri, load_env
+from common import NAME_FILE, ROOT, client, find_agent, image_uri, load_env
 
 
 def build_config(uri: str) -> dict:
@@ -39,9 +39,15 @@ def main() -> None:
     config = build_config(uri)
     agents = client().agent_engines
 
+    name = None
+    if not args.new:
+        name = NAME_FILE.read_text().strip() if NAME_FILE.exists() else find_agent()
+        if name and not NAME_FILE.exists():
+            print("Found the agent from an earlier deploy (the connection may have dropped before it finished).")
+            print("Updating it instead of creating a second one. Use --new if you want another.")
+
     start = time.time()
-    if NAME_FILE.exists() and not args.new:
-        name = NAME_FILE.read_text().strip()
+    if name:
         print(f"Updating {name}\n  image: {uri}\nThis usually takes a few minutes...")
         agent = agents.update(name=name, config=config)
     else:
