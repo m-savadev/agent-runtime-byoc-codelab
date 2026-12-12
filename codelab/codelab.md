@@ -304,6 +304,9 @@ client.agent_engines.create(config=config)       # or .update(name=..., config=c
 
 The first run **creates** the agent and saves its resource name to `agent_resource_name.txt`. After a code change, run `./scripts/03-build.sh` and `make deploy` again: it **updates** the same agent with the new image instead of making a second one. Use `deploy/deploy.py --new` if you really want another. If Cloud Shell disconnects mid-deploy, the agent is still created: `make deploy`, `make query` and `make clean` find it by its display name.
 
+!!! info "A first deploy that fails to start is expected"
+    A project's first custom-container deploy in a region often fails with `failed to start and cannot serve traffic` while Google finishes setting up permissions behind the scenes. Google's fix is to retry the same deploy, so `make deploy` does that by itself: it removes the agent that didn't start, waits a minute and tries again, up to 3 times.
+
 Deploying takes a few minutes. Meanwhile, here's what Agent Runtime handles for you: it pulls your image, starts it, checks `GET /`, scales it with traffic, stores each user's sessions, and gives the agent an address apps can call.
 
 !!! tip "Production settings"
@@ -391,6 +394,7 @@ Run `./scripts/check.sh` first: every failed line says which script to run.
 | --- | --- | --- |
 | `You do not currently have an active account selected` or `gcloud isn't signed in` | Cloud Shell lost its sign-in, often after a reconnect | `gcloud auth list`, then `gcloud config set account YOUR_EMAIL` (or `gcloud auth login`), then re-run the step |
 | `Service account PROJECT_NUMBER-compute@developer.gserviceaccount.com does not exist` | The Compute Engine API isn't on, so Google hasn't created the account Cloud Build runs as | `./scripts/01-enable-apis.sh` (it waits for the account), then `./scripts/02-registry-and-iam.sh` |
+| `The Reasoning Engine failed to start and cannot serve traffic` from `make deploy` | A known Google issue on a project's first custom-container deploy in a region: permissions are still being set up | `make deploy` retries this by itself. On an older clone, wait a minute and run `.venv/bin/python deploy/deploy.py --new`. Still failing after 3 tries: Logs Explorer, resource type **Vertex AI Reasoning Engine**, shows why the container stopped |
 | `No agent deployed yet` from `make query` | `make deploy` hasn't finished in this project | `./scripts/check.sh 4` to confirm the image is built, then `make deploy` (a few minutes). If Cloud Shell dropped during a deploy, `make deploy` finds that agent and updates it rather than making a second one |
 | `No .env yet` or `PROJECT_ID is empty` | Settings weren't saved, or you're in another folder | `cd ~/agent-runtime-byoc-codelab`, then `./scripts/00-configure.sh YOUR_PROJECT_ID` |
 | `PERMISSION_DENIED` during the build or deploy | A gate pass hasn't applied yet | Wait a minute, then re-run `./scripts/02-registry-and-iam.sh` and the failed step |

@@ -4,14 +4,56 @@
     python deploy/deploy.py --new      # always create a new agent
 
 Optional settings in .env: MIN_INSTANCES, MAX_INSTANCES.
+
+A project's first custom-container deploy in a region often fails with "failed to start and
+cannot serve traffic" while Google finishes setting up permissions; Google's fix is to retry
+the same request. Creates retry that error by themselves (DEPLOY_RETRIES, DEPLOY_RETRY_WAIT).
 """
 
 import argparse
 import json
 import os
+import re
 import time
 
 from common import NAME_FILE, ROOT, client, find_agent, image_uri, load_env, run
+
+START_FAILED = "failed to start and cannot serve traffic"
+
+
+def start_failed(error: Exception) -> bool:
+    """True for Agent Runtime's 'failed to start' error, however the message is wrapped."""
+    return START_FAILED in " ".join(str(error).split())
+
+
+def failed_agent(error: Exception) -> str | None:
+    """The agent a failed create left behind, when the error message names it."""
+    match = re.search(r"projects/[^/\s'\"]+/locations/[^/\s'\"]+/reasoningEngines/\d+", str(error))
+    return match.group(0) if match else None
+
+
+def create(agents, config: dict):
+    """Creates the agent, retrying when Agent Runtime can't start a project's first container."""
+    retries = int(os.environ.get("DEPLOY_RETRIES", "3"))
+    wait = int(os.environ.get("DEPLOY_RETRY_WAIT", "60"))
+    for attempt in range(1, retries + 1):
+        try:
+            return agents.create(config=config)
+        except Exception as exc:
+            if not start_failed(exc) or attempt == retries:
+                raise
+            print(f"\n! Agent Runtime couldn't start the container (attempt {attempt} of {retries}).")
+            print("  A project's first custom-container deploy in a region often fails like this while")
+            print("  Google finishes setting up permissions. Google's fix is to retry, so that's next.")
+            leftover = failed_agent(exc)
+            if leftover:
+                try:
+                    agents.delete(name=leftover, force=True)
+                    print(f"  Removed the agent that didn't start: {leftover}")
+                except Exception:  # best effort: make clean removes leftovers too
+                    pass
+            print(f"  Trying again in {wait}s...")
+            time.sleep(wait)
 
 
 def build_config(uri: str) -> dict:
@@ -39,20 +81,32 @@ def main() -> None:
     config = build_config(uri)
     agents = client().agent_engines
 
-    name = None
+    name, adopted = None, False
     if not args.new:
-        name = NAME_FILE.read_text().strip() if NAME_FILE.exists() else find_agent()
-        if name and not NAME_FILE.exists():
-            print("Found the agent from an earlier deploy (the connection may have dropped before it finished).")
+        if NAME_FILE.exists():
+            name = NAME_FILE.read_text().strip()
+        else:
+            name = find_agent()
+            adopted = name is not None
+        if adopted:
+            print("Found an agent from an earlier deploy (it may not have finished).")
             print("Updating it instead of creating a second one. Use --new if you want another.")
 
     start = time.time()
+    agent = None
     if name:
         print(f"Updating {name}\n  image: {uri}\nThis usually takes a few minutes...")
-        agent = agents.update(name=name, config=config)
-    else:
+        try:
+            agent = agents.update(name=name, config=config)
+        except Exception as exc:
+            # An agent found by name may be one whose first start failed: make a fresh one instead.
+            if not adopted:
+                raise
+            print(f"\n! That earlier agent can't be updated ({' '.join(str(exc).split())[:160]}).")
+            print(f"  Creating a new one instead; make clean removes the old one: {name}")
+    if agent is None:
         print(f"Creating a new agent\n  image: {uri}\nThis usually takes a few minutes...")
-        agent = agents.create(config=config)
+        agent = create(agents, config)
 
     name = agent.api_resource.name
     NAME_FILE.write_text(name + "\n")

@@ -33,8 +33,8 @@ def image_uri() -> str:
     return f"{location}-docker.pkg.dev/{project}/{repo}/{image}:{tag}"
 
 
-def find_agent() -> str | None:
-    """Finds the newest agent with this codelab's display name, or None.
+def find_agents() -> list[str]:
+    """All agents with this codelab's display name, newest first.
 
     agent_resource_name.txt is written when a deploy finishes. If Cloud Shell disconnects
     during the deploy, the agent still gets created, so look it up instead of losing it.
@@ -44,13 +44,17 @@ def find_agent() -> str | None:
         found = [a.api_resource for a in client().agent_engines.list() if a.api_resource.display_name == display]
     except Exception as exc:  # the lookup is a convenience: never let it hide the real message
         print(f"(Couldn't list your agents: {exc})", file=sys.stderr)
-        return None
-    if not found:
-        return None
+        return []
     found.sort(key=lambda r: str(r.create_time or ""), reverse=True)
-    if len(found) > 1:
-        print(f"! {len(found)} agents are named {display}; using the newest.", file=sys.stderr)
-    return found[0].name
+    return [r.name for r in found]
+
+
+def find_agent() -> str | None:
+    """The newest agent with this codelab's display name, or None."""
+    names = find_agents()
+    if len(names) > 1:
+        print(f"! {len(names)} agents have this name; using the newest.", file=sys.stderr)
+    return names[0] if names else None
 
 
 def agent_name() -> str:
@@ -67,6 +71,12 @@ def agent_name() -> str:
 
 # Common cloud errors and the one-line fix for each, matched on the error text.
 HINTS = [
+    (
+        ("failed to start and cannot serve traffic",),
+        "Agent Runtime couldn't start the container. On a project's first deploy in a region this is a known"
+        " Google issue: wait a minute and run make deploy again. If it keeps failing, open Logs Explorer,"
+        " resource type 'Vertex AI Reasoning Engine', to see why the container stopped.",
+    ),
     (
         ("default credentials were not found", "reauthentication is needed", "refresherror", "invalid_grant"),
         "Cloud Shell lost its sign-in. Run: gcloud auth list, then gcloud config set account YOUR_EMAIL"
