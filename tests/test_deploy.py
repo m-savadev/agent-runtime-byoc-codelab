@@ -122,3 +122,34 @@ def test_delete_finds_lost_agent(cloud):
     fake, _ = cloud(engine("5"))
     delete.main()
     assert fake.calls == [("delete", PREFIX + "5")]
+
+
+@pytest.mark.parametrize(
+    ("error", "fix_mentions"),
+    [
+        ("DefaultCredentialsError Your default credentials were not found.", "gcloud auth list"),
+        ("RefreshError Reauthentication is needed. Please run gcloud auth login", "gcloud auth list"),
+        ("PermissionDenied 403 SERVICE_DISABLED Vertex AI API has not been used in project 589", "01-enable-apis"),
+        ("PermissionDenied 403 BILLING_DISABLED This API method requires billing", "billing"),
+        ("PermissionDenied 403 Permission 'aiplatform.reasoningEngines.create' denied", "02-registry-and-iam"),
+    ],
+)
+def test_common_errors_get_a_fix(error, fix_mentions):
+    assert fix_mentions in common.hint_for(error)
+
+
+def test_run_turns_known_errors_into_one_line(capsys):
+    def boom():
+        raise RuntimeError("403 PERMISSION_DENIED: caller lacks permission")
+
+    with pytest.raises(SystemExit) as exit_info:
+        common.run(boom)
+    assert "Fix:" in str(exit_info.value) and "02-registry-and-iam" in str(exit_info.value)
+
+
+def test_run_keeps_unknown_errors():
+    def boom():
+        raise ValueError("something new")
+
+    with pytest.raises(ValueError):
+        common.run(boom)

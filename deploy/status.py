@@ -2,7 +2,7 @@
 
 import sys
 
-from common import agent_name, client, load_env
+from common import agent_name, client, load_env, run
 
 
 def main() -> None:
@@ -19,4 +19,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

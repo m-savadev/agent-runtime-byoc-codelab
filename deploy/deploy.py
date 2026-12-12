@@ -11,7 +11,7 @@ import json
 import os
 import time
 
-from common import NAME_FILE, ROOT, client, find_agent, image_uri, load_env
+from common import NAME_FILE, ROOT, client, find_agent, image_uri, load_env, run
 
 
 def build_config(uri: str) -> dict:
@@ -62,4 +62,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

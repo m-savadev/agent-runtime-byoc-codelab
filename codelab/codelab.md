@@ -214,7 +214,7 @@ make test
 ```
 
 !!! done "Done when"
-    `make test` reports `10 passed`.
+    `make test` reports every test passed (for example `16 passed`).
 
 ## Pack it in a container
 Duration: 3

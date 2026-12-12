@@ -10,7 +10,7 @@ help: ## List the targets
 venv: ## Create .venv with the SDK, ADK and test tools
 	python3 -m venv .venv
 	$(PY) -m pip install -q --upgrade pip
-	$(PY) -m pip install -q -r deploy/requirements.txt
+	$(PY) -m pip install -q -r requirements-dev.txt
 	@echo "✓ .venv ready"
 
 configure: ## Step 1: save project settings to .env

@@ -11,7 +11,7 @@ import argparse
 import json
 import uuid
 
-from common import agent_name, client, load_env, need
+from common import agent_name, client, load_env, need, run
 
 DEFAULT_QUESTION = "What is the temperature in Soweto?"
 
@@ -90,11 +90,14 @@ def main() -> None:
     session_id = session["id"] if isinstance(session, dict) else session.id
     print(f"Session {session_id} started. The agent remembers earlier turns. Empty line to quit.")
     while True:
-        message = input("you: ").strip()
+        try:
+            message = input("you: ").strip()
+        except EOFError:  # Ctrl-D
+            break
         if not message:
             break
         ask_with_sdk(agent, user_id, message, session_id, args.raw)
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

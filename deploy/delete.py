@@ -1,6 +1,6 @@
 """Deletes the deployed agent (and its sessions), even if agent_resource_name.txt was lost."""
 
-from common import NAME_FILE, client, find_agent, load_env
+from common import NAME_FILE, client, find_agent, load_env, run
 
 
 def main() -> None:
@@ -22,4 +22,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

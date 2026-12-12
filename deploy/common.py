@@ -65,6 +65,48 @@ def agent_name() -> str:
     return name
 
 
+# Common cloud errors and the one-line fix for each, matched on the error text.
+HINTS = [
+    (
+        ("default credentials were not found", "reauthentication is needed", "refresherror", "invalid_grant"),
+        "Cloud Shell lost its sign-in. Run: gcloud auth list, then gcloud config set account YOUR_EMAIL"
+        " (or gcloud auth login). Outside Cloud Shell: gcloud auth application-default login",
+    ),
+    (
+        ("service_disabled", "has not been used in project", "is disabled"),
+        "A service is off. Run: ./scripts/01-enable-apis.sh",
+    ),
+    (
+        ("billing",),
+        "The project has no billing. Link a billing account or your workshop credits in the console.",
+    ),
+    (
+        ("permission_denied", "403"),
+        "A role hasn't applied yet, or step 3 didn't finish. Wait a minute,"
+        " run ./scripts/02-registry-and-iam.sh, then try again.",
+    ),
+]
+
+
+def hint_for(error: str) -> str | None:
+    text = error.lower()
+    return next((fix for needles, fix in HINTS if any(n in text for n in needles)), None)
+
+
+def run(main) -> None:
+    """Runs a script's main() and turns the common cloud errors into a clear fix."""
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nStopped. If a deploy had started, the agent may still appear: make deploy finds and updates it.")
+    except Exception as exc:
+        fix = hint_for(f"{type(exc).__name__} {exc}")
+        if not fix:
+            raise
+        first_line = (str(exc).strip().splitlines() or [""])[0][:300]
+        sys.exit(f"✗ {type(exc).__name__}: {first_line}\n  Fix: {fix}")
+
+
 def client():
     import vertexai
 
