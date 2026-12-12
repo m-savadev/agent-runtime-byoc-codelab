@@ -205,9 +205,17 @@ cd agent-runtime-byoc-codelab
 <td><code>cloudresourcemanager</code></td>
 <td>Lets the scripts grant IAM roles</td>
 </tr>
+<tr>
+<td><code>iam</code></td>
+<td>Lets the scripts check that service accounts exist</td>
+</tr>
 </tbody>
 </table></div>
-<p>The script also makes sure the Agent Platform service agent exists, so you can grant it a role in step 7.</p>
+<p>The script also makes sure the Agent Platform service agent exists, so you can grant it a role in step 7. Then it waits for the Compute Engine default service account (<code>PROJECT_NUMBER-compute@developer.gserviceaccount.com</code>) to appear. Google creates that account only after the Compute Engine API is on, and Cloud Build runs as it, so step 7 needs it.</p>
+<div class="admonition tip">
+<p class="admonition-title">Every script checks you're signed in first</p>
+<p>If Cloud Shell reconnects and loses its sign-in, the scripts stop with <code>gcloud isn't signed in</code> instead of failing halfway. Run <code>gcloud auth list</code>, then <code>gcloud config set account YOUR_EMAIL</code> (or <code>gcloud auth login</code>), and run the script again.</p>
+</div>
 <div class="admonition done">
 <p class="admonition-title">Done when</p>
 <p><code>./scripts/check.sh 2</code> shows all ticks.</p>
@@ -446,6 +454,16 @@ weather_agent: The current temperature in Soweto is 27°C.
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>You do not currently have an active account selected</code> or <code>gcloud isn't signed in</code></td>
+<td>Cloud Shell lost its sign-in, often after a reconnect</td>
+<td><code>gcloud auth list</code>, then <code>gcloud config set account YOUR_EMAIL</code> (or <code>gcloud auth login</code>), then re-run the step</td>
+</tr>
+<tr>
+<td><code>Service account PROJECT_NUMBER-compute@developer.gserviceaccount.com does not exist</code></td>
+<td>The Compute Engine API isn't on, so Google hasn't created the account Cloud Build runs as</td>
+<td><code>./scripts/01-enable-apis.sh</code> (it waits for the account), then <code>./scripts/02-registry-and-iam.sh</code></td>
+</tr>
 <tr>
 <td><code>No .env yet</code> or <code>PROJECT_ID is empty</code></td>
 <td>Settings weren't saved, or you're in another folder</td>

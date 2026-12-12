@@ -6,6 +6,7 @@
 source "$(dirname "$0")/lib.sh"
 load_env
 require PROJECT_ID LOCATION REPOSITORY_NAME
+require_gcloud_auth
 YES="${1:-}"
 
 confirm() {

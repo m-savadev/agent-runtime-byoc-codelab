@@ -123,8 +123,12 @@ Duration: 3
 | `compute` | Provides the default service account that Cloud Build runs as |
 | `storage` | Holds the source code you upload for each build |
 | `cloudresourcemanager` | Lets the scripts grant IAM roles |
+| `iam` | Lets the scripts check that service accounts exist |
 
-The script also makes sure the Agent Platform service agent exists, so you can grant it a role in step 7.
+The script also makes sure the Agent Platform service agent exists, so you can grant it a role in step 7. Then it waits for the Compute Engine default service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) to appear. Google creates that account only after the Compute Engine API is on, and Cloud Build runs as it, so step 7 needs it.
+
+!!! tip "Every script checks you're signed in first"
+    If Cloud Shell reconnects and loses its sign-in, the scripts stop with `gcloud isn't signed in` instead of failing halfway. Run `gcloud auth list`, then `gcloud config set account YOUR_EMAIL` (or `gcloud auth login`), and run the script again.
 
 !!! done "Done when"
     `./scripts/check.sh 2` shows all ticks.
@@ -385,6 +389,8 @@ Run `./scripts/check.sh` first: every failed line says which script to run.
 
 | You see | What it means | Fix |
 | --- | --- | --- |
+| `You do not currently have an active account selected` or `gcloud isn't signed in` | Cloud Shell lost its sign-in, often after a reconnect | `gcloud auth list`, then `gcloud config set account YOUR_EMAIL` (or `gcloud auth login`), then re-run the step |
+| `Service account PROJECT_NUMBER-compute@developer.gserviceaccount.com does not exist` | The Compute Engine API isn't on, so Google hasn't created the account Cloud Build runs as | `./scripts/01-enable-apis.sh` (it waits for the account), then `./scripts/02-registry-and-iam.sh` |
 | `No .env yet` or `PROJECT_ID is empty` | Settings weren't saved, or you're in another folder | `cd ~/agent-runtime-byoc-codelab`, then `./scripts/00-configure.sh YOUR_PROJECT_ID` |
 | `PERMISSION_DENIED` during the build or deploy | A gate pass hasn't applied yet | Wait a minute, then re-run `./scripts/02-registry-and-iam.sh` and the failed step |
 | `Service account ... gcp-sa-aiplatform-re ... does not exist` | The Reasoning Engine service agent isn't created yet | Wait two minutes and re-run `./scripts/02-registry-and-iam.sh` |

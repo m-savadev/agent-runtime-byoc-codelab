@@ -12,6 +12,9 @@ step() { [[ -z "$ONLY" || "$ONLY" == "$1" ]]; }
 
 if step 1; then
   echo "Step 1 · settings"
+  ACCOUNT="$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | head -n1 || true)"
+  [[ -n "$ACCOUNT" ]] && pass "gcloud signed in as $ACCOUNT" \
+    || fail "gcloud isn't signed in (gcloud auth list, then gcloud config set account YOUR_EMAIL)"
   if [[ -f "$ENV_FILE" ]]; then
     load_env
     for v in PROJECT_ID PROJECT_NUMBER LOCATION MODEL REPOSITORY_NAME IMAGE_NAME; do
@@ -31,9 +34,13 @@ fi
 if step 2; then
   echo "Step 2 · APIs"
   ENABLED="$(gcloud services list --enabled --project="${PROJECT_ID:-x}" --format='value(config.name)' 2>/dev/null || true)"
-  for api in aiplatform cloudbuild artifactregistry compute storage; do
+  for api in aiplatform cloudbuild artifactregistry compute storage iam; do
     grep -q "^${api}.googleapis.com$" <<<"$ENABLED" && pass "$api" || fail "$api not enabled (run ./scripts/01-enable-apis.sh)"
   done
+  gcloud iam service-accounts describe "${PROJECT_NUMBER:-x}-compute@developer.gserviceaccount.com" \
+      --project="${PROJECT_ID:-x}" --quiet >/dev/null 2>&1 \
+    && pass "Cloud Build's service account exists" \
+    || fail "${PROJECT_NUMBER:-x}-compute@ service account missing (run ./scripts/01-enable-apis.sh)"
 fi
 
 if step 3; then

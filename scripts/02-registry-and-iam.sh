@@ -5,12 +5,17 @@
 source "$(dirname "$0")/lib.sh"
 load_env
 require PROJECT_ID PROJECT_NUMBER LOCATION REPOSITORY_NAME
+require_gcloud_auth
+require_apis artifactregistry compute iam cloudresourcemanager
+wait_for_compute_sa 6 10 \
+  || die "$(compute_sa) doesn't exist yet, so Cloud Build has no account to run as.
+  Run ./scripts/01-enable-apis.sh (it turns on Compute Engine and waits for the account), then this script again."
 
-COMPUTE_SA="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+COMPUTE_SA="serviceAccount:$(compute_sa)"
 PLATFORM_AGENT="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-aiplatform.iam.gserviceaccount.com"
 RUNTIME_AGENT="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com"
 
-if gcloud artifacts repositories describe "$REPOSITORY_NAME" --location="$LOCATION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+if gcloud artifacts repositories describe "$REPOSITORY_NAME" --location="$LOCATION" --project="$PROJECT_ID" --quiet >/dev/null 2>&1; then
   ok "Repository $REPOSITORY_NAME already exists"
 else
   info "Creating Docker repository $REPOSITORY_NAME in $LOCATION"

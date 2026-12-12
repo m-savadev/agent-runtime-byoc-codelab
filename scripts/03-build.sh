@@ -5,6 +5,7 @@
 source "$(dirname "$0")/lib.sh"
 load_env
 require PROJECT_ID LOCATION REPOSITORY_NAME IMAGE_NAME
+require_gcloud_auth
 
 [[ -f "$ROOT/app/weather_agent/config.json" ]] || die "Missing app/weather_agent/config.json. Run ./scripts/00-configure.sh"
 

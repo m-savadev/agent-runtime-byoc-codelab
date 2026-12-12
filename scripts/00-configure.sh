@@ -3,6 +3,7 @@
 #   ./scripts/00-configure.sh [PROJECT_ID]
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
+require_gcloud_auth
 
 PROJECT_ID="${1:-${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}}"
 [[ -n "$PROJECT_ID" && "$PROJECT_ID" != "(unset)" ]] || die "No project. Run: ./scripts/00-configure.sh YOUR_PROJECT_ID"
