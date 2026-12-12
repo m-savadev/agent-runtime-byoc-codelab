@@ -34,7 +34,7 @@ fi
 if step 2; then
   echo "Step 2 · APIs"
   ENABLED="$(gcloud services list --enabled --project="${PROJECT_ID:-x}" --format='value(config.name)' 2>/dev/null || true)"
-  for api in aiplatform cloudbuild artifactregistry compute storage iam; do
+  for api in aiplatform cloudbuild artifactregistry compute storage cloudresourcemanager iam; do
     grep -q "^${api}.googleapis.com$" <<<"$ENABLED" && pass "$api" || fail "$api not enabled (run ./scripts/01-enable-apis.sh)"
   done
   gcloud iam service-accounts describe "${PROJECT_NUMBER:-x}-compute@developer.gserviceaccount.com" \
