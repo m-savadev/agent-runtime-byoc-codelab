@@ -3,4 +3,4 @@
 google-cloud-aiplatform[agent_engines,adk]==2.12.0
 google-adk==2.16.1
 fastapi==0.167.0
-uvicorn==0.56.0
+uvicorn==0.58.0
